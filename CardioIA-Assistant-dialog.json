@@ -1,0 +1,317 @@
+{
+  "intents": [
+    {
+      "intent": "agendamento",
+      "examples": [
+        {
+          "text": "quero marcar uma visita ao cardiologista"
+        },
+        {
+          "text": "quero marcar uma visita ao medico"
+        },
+        {
+          "text": "quero marcar um cardiologista"
+        },
+        {
+          "text": "quero marcar um exame"
+        },
+        {
+          "text": "quero marcar um medico"
+        },
+        {
+          "text": "visita"
+        }
+      ],
+      "description": "agende um exame/cardiologista para o usuario"
+    },
+    {
+      "intent": "despedida",
+      "examples": [
+        {
+          "text": "obrigado"
+        },
+        {
+          "text": "só isso"
+        },
+        {
+          "text": "tchau e obrigado"
+        }
+      ],
+      "description": "quando o usuário se despede"
+    },
+    {
+      "intent": "historico_paciente",
+      "examples": [
+        {
+          "text": "não pratico atividade fisica"
+        },
+        {
+          "text": "sou velho"
+        },
+        {
+          "text": "tenho pressão alta"
+        },
+        {
+          "text": "tenho problema no coração"
+        },
+        {
+          "text": "tenho sobrepeso"
+        }
+      ],
+      "description": "pergunta sobre o historico do paciente"
+    },
+    {
+      "intent": "sintomas",
+      "examples": [
+        {
+          "text": "dor no peito"
+        },
+        {
+          "text": "estou com falta de ar"
+        },
+        {
+          "text": "estou com tontura"
+        },
+        {
+          "text": "estou muito cansado"
+        },
+        {
+          "text": "meu coração está acelerado"
+        }
+      ],
+      "description": "identifica qual os sintomas do usuario"
+    }
+  ],
+  "entities": [
+    {
+      "entity": "historico",
+      "values": [
+        {
+          "type": "synonyms",
+          "value": "possuo idade avançada",
+          "synonyms": [
+            "sou velho"
+          ]
+        },
+        {
+          "type": "synonyms",
+          "value": "possuo problemas de coração",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "pressão alta",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "sobrepeso",
+          "synonyms": [
+            "gordo"
+          ]
+        },
+        {
+          "type": "synonyms",
+          "value": "sou sedentario",
+          "synonyms": []
+        }
+      ],
+      "fuzzy_match": true
+    },
+    {
+      "entity": "sintomas",
+      "values": [
+        {
+          "type": "synonyms",
+          "value": "desmaio",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "dor no peito",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "falta de ar",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "palpitação",
+          "synonyms": []
+        },
+        {
+          "type": "synonyms",
+          "value": "tontura",
+          "synonyms": []
+        }
+      ],
+      "fuzzy_match": true
+    }
+  ],
+  "metadata": {
+    "api_version": {
+      "major_version": "v2",
+      "minor_version": "2018-11-08"
+    }
+  },
+  "dialog_nodes": [
+    {
+      "type": "standard",
+      "title": "Em outros casos",
+      "output": {
+        "generic": [
+          {
+            "values": [
+              {
+                "text": "Eu não entendi. Você pode tentar reformular a frase."
+              },
+              {
+                "text": "Você pode reformular sua afirmação? Eu não estou entendendo."
+              },
+              {
+                "text": "Eu não entendi o sentido."
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "conditions": "anything_else",
+      "dialog_node": "Em outros casos",
+      "previous_sibling": "node_1_1774381526468",
+      "disambiguation_opt_out": true
+    },
+    {
+      "type": "standard",
+      "title": "captura os sintomas do paciente",
+      "output": {
+        "generic": [
+          {
+            "values": [
+              {
+                "text": "Está sentindo mais algum sintoma? se não, possui algum histórico?"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "parent": "node_4_1774380551232",
+      "context": {
+        "sintomas_usuario": "@sintomas"
+      },
+      "conditions": "@sintomas",
+      "dialog_node": "node_10_1774381885140"
+    },
+    {
+      "type": "standard",
+      "output": {
+        "generic": [
+          {
+            "values": [
+              {
+                "text": "Gostaria de marcar algum exame ou uma visita ao cardiologista?"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          },
+          {
+            "values": [],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "context": {
+        "historico_usuario": "@historico"
+      },
+      "conditions": "#historico_paciente && @historico",
+      "digress_in": "does_not_return",
+      "dialog_node": "node_1_1774381020817",
+      "previous_sibling": "node_4_1774380551232"
+    },
+    {
+      "type": "standard",
+      "output": {
+        "generic": [
+          {
+            "values": [
+              {
+                "text": "Agendamento realizado para daqui a 10 dias"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          },
+          {
+            "values": [
+              {
+                "text": "Sintomas: $sintomas_usuario"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          },
+          {
+            "values": [
+              {
+                "text": "Histórico: $historico_usuario"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "conditions": "#agendamento && $sintomas_usuario && $historico_usuario",
+      "digress_in": "does_not_return",
+      "dialog_node": "node_1_1774381526468",
+      "previous_sibling": "node_1_1774381020817"
+    },
+    {
+      "type": "standard",
+      "title": "Sintomas",
+      "output": {
+        "generic": [
+          {
+            "values": [
+              {
+                "text": "Olá. Sou seu assistente CardioAI. Qual os sintomas que você possui?"
+              }
+            ],
+            "response_type": "text",
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "conditions": "#sintomas || welcome",
+      "digress_in": "does_not_return",
+      "dialog_node": "node_4_1774380551232"
+    }
+  ],
+  "counterexamples": [],
+  "system_settings": {
+    "disambiguation": {
+      "prompt": "Você quis dizer:",
+      "enabled": true,
+      "randomize": true,
+      "max_suggestions": 5,
+      "suggestion_text_policy": "title",
+      "none_of_the_above_prompt": "Nenhuma das anteriores",
+      "use_connect_to_support_prompt": "Connect to support",
+      "single_answer_clarification_prompt": "Something else"
+    },
+    "human_agent_assist": {
+      "prompt": "Você quis dizer:"
+    }
+  },
+  "learning_opt_out": false,
+  "language": "pt-br",
+  "description": "",
+  "name": "CardioIA Assistant-dialog"
+}
